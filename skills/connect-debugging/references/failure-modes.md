@@ -371,7 +371,7 @@ curl -s http://localhost:4195/metrics | \
      redpanda:
        seed_brokers: ["broker:9092"]
        topic: my-topic
-       max_in_flight_requests: 10
+       max_in_flight: 512         # batches produced concurrently
        max_buffered_records: 50000
    ```
 

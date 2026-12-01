@@ -35,7 +35,7 @@ tag v26.2.6. Archive run folder: `2026-11-10T20-28-14-055Z`.
 | `get_config_property` looks up one topic property and `list_config_properties` finds a property's name | Live `tools/list` from `https://docs.redpanda.com/mcp` (checked 2026-10-30; see `skills/redpanda-docs/references/SOURCES.md`) | none |
 | For a Cloud cluster, pass `platform: "cloud"`; the Cloud topic properties page says which properties can be set and where Serverless limits differ | https://docs.redpanda.com/cloud-data-platform/reference/properties/topic-properties/ (checked 2026-10-31) | none |
 | When the Docs MCP server refuses for quota and no page fetch is possible, tell the user to sign in through `/mcp` rather than answering from memory | `skills/redpanda-docs/references/SOURCES.md` (anonymous quota row) | none |
-| `describe-storage` needs the Admin API, so it does not work on Redpanda Cloud | `src/go/rpk/pkg/cli/topic/describe_storage.go` (`config.CheckExitCloudAdmin`) | none |
+| `rpk topic storage` (which replaces the deprecated `describe-storage`) needs the Admin API, so it does not work on Redpanda Cloud (corrected at v26.3.1, drift audit 2026-12) | `src/go/rpk/pkg/cli/topic/storage/describe.go` and `storage/modemigration/*.go` (`config.CheckExitCloudAdmin`); `src/go/rpk/pkg/cli/topic/describe_storage.go` (`cobraext.DeprecateCmd(cmd, "rpk topic storage describe")`) | none |
 
 ## Docs gaps (not skill claims; do not re-verify here)
 

@@ -244,7 +244,7 @@ already read. Re-reading a collection takes a `snapshot-execute` signal.
 
 When `stream_snapshot: true` and no resume token is cached, the connector snapshots all documents in each collection before streaming live changes.
 
-- **Per-collection concurrency** (always): each collection is snapshotted in its own goroutine, so multiple collections are always snapshotted concurrently regardless of `snapshot_parallelism`.
+- **Global limit**: `snapshot_parallelism` caps the concurrent snapshot readers across all collections together, so with `1` the collections are read one at a time.
 - **Within-collection cursor scan** (`snapshot_parallelism: 1`, the default): each collection is read sequentially with a single cursor.
 - **Within-collection parallel** (`snapshot_parallelism > 1`): each collection is split into `snapshot_parallelism` `_id`-range buckets read concurrently, using `splitVector` (self-managed, requires `clusterManager` role) or `$bucketAuto` (when `snapshot_auto_bucket_sharding: true`, for Atlas where `splitVector` is disallowed).
 

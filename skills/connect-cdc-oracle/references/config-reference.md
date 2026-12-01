@@ -122,7 +122,7 @@ stream_snapshot: true    # equivalent to snapshot_mode: snapshot_and_stream
 
 **Type:** `int` | **Required:** no | **Default:** `1`
 
-Number of tables to snapshot in parallel. Increase to speed up the snapshot phase when many tables are included, at the cost of additional Oracle connections.
+Number of parallel snapshot readers. Each reader reads one table, or one range chunk of a large table; tables are split into chunks only when this is greater than 1 (and not when the table has a `snapshot_filters` entry, lacks a usable primary key, or is too small to split; see the field's reference docs). Each reader holds its own Oracle connection, so keep this well below the database's `processes` and `sessions` limits.
 
 ```yaml
 max_parallel_snapshot_tables: 4
@@ -137,7 +137,8 @@ max_parallel_snapshot_tables: 4
 What this bounds depends on whether the table has a `snapshot_filters` entry:
 
 - **With a filter** — rows fetched per query. The table is paged with a primary-key cursor (`ORDER BY` the full key, `FETCH FIRST n ROWS ONLY`), and the cursor state is held in memory during the snapshot. Raising it means fewer, larger round trips.
-- **Without a filter** (the default for every table) — the table is read through a single unordered cursor, so this value only paces how often the snapshot checks whether it has been cancelled. It bounds no fetch and does not change snapshot throughput.
+- **Split into parallel range chunks** (a table with a primary key, when `max_parallel_snapshot_tables` > 1) — rows fetched per query within each chunk, as with a filter.
+- **Otherwise** — the table is read through a single unordered cursor, so this value only paces how often the snapshot checks whether it has been cancelled. It bounds no fetch and does not change snapshot throughput.
 
 ```yaml
 snapshot_max_batch_size: 5000

@@ -43,7 +43,7 @@ redpanda-connect create tigerbeetle_cdc
 
 ## 2. TigerBeetle cluster requirements
 
-- **Cluster version 0.16.57 or later.** TigerBeetle's CDC support (see the [TigerBeetle CDC docs](https://docs.tigerbeetle.com/operating/cdc/)) is the upstream surface this input consumes.
+- **Minimum cluster version:** check the `tigerbeetle_cdc` reference page for your Connect release; it has risen across releases. TigerBeetle's CDC support (see the [TigerBeetle CDC docs](https://docs.tigerbeetle.com/operating/cdc/)) is the upstream surface this input consumes.
 - **Client/cluster compatibility:** the TigerBeetle client bundled in your Connect build must **not be newer than the cluster version** — the connection fails with an error if it is. When in doubt, upgrade TigerBeetle before upgrading the Connect binary.
 - For a local development cluster, follow the [TigerBeetle documentation](https://docs.tigerbeetle.com/).
 

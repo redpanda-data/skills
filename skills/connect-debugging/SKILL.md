@@ -40,7 +40,8 @@ rpk connect lint --deprecated --labels ./pipeline.yaml
 # Lint without failing on unset env vars (useful in CI without secrets)
 rpk connect lint --skip-env-var-check ./pipeline.yaml
 
-# 2. Dry-run: lint + test actual connections (does the broker accept the creds?)
+# 2. Dry-run: parse + test actual connections (does the broker accept the creds?);
+#    dry-run does not lint, so run step 1 first
 rpk connect dry-run ./pipeline.yaml
 
 # Dry-run with verbose per-file output
@@ -108,12 +109,12 @@ rpk connect lint pipeline.yaml
 rpk connect lint ./config/...
 
 # CI-friendly: strict mode, skip unset env vars, verbose output
-rpk connect lint --deprecated --labels --skip-env-var-check --verbose ./pipelines/
+rpk connect lint --deprecated --labels --skip-env-var-check --verbose "./pipelines/..."
 ```
 
 ### Dry-run (connection test)
 
-`rpk connect dry-run` goes beyond lint: it parses the config and attempts to
+`rpk connect dry-run` parses the config (without linting it) and attempts to
 establish actual connections to every component. It exits 1 if any connection
 test fails. This is the fastest way to detect credential/network problems
 before deploying. It accepts an optional `--redpanda-license` flag for testing

@@ -70,6 +70,7 @@ cat > dynamodb-cdc-policy.json <<'EOF'
         "dynamodb:DescribeTable",
         "dynamodb:GetItem",
         "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
         "dynamodb:Query"
       ],
       "Resource": "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/redpanda_dynamodb_checkpoints"
@@ -77,7 +78,7 @@ cat > dynamodb-cdc-policy.json <<'EOF'
     {
       "Sid": "TagDiscovery",
       "Effect": "Allow",
-      "Action": ["dynamodb:ListTables", "dynamodb:ListTagsOfResource"],
+      "Action": ["dynamodb:ListTables", "dynamodb:DescribeTable", "dynamodb:ListTagsOfResource"],
       "Resource": "*"
     }
   ]
@@ -144,7 +145,7 @@ Each message body is a JSON object with this shape. For an INSERT event the `old
 }
 ```
 
-Snapshot records use `"eventName": "READ"` and include only `newImage`. Metadata fields differ between CDC and snapshot records:
+Snapshot records use `"eventName": "READ"` and carry the item in `newImage` and its primary key in `keys`. Metadata fields differ between CDC and snapshot records:
 
 | Metadata key | CDC records | Snapshot records |
 |---|---|---|

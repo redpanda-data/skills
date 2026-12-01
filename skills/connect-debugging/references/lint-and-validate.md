@@ -2,7 +2,7 @@
 
 Pre-deployment validation prevents runtime surprises. Redpanda Connect
 provides two levels: `rpk connect lint` (static structural analysis) and
-`rpk connect dry-run` (structural analysis + live connection tests).
+`rpk connect dry-run` (config parse + live connection tests; it does not lint).
 
 The dry-run command is grounded in `connect/internal/cli/dry_run.go`.
 
@@ -52,10 +52,10 @@ rpk connect lint "./pipelines/*.yaml"
 rpk connect lint "./pipelines/..."
 
 # Strict CI mode: flag deprecated usage, require labels, verbose
-rpk connect lint --deprecated --labels --verbose ./pipelines/
+rpk connect lint --deprecated --labels --verbose "./pipelines/..."
 
 # Skip env-var check (useful in CI where secrets are not injected at lint time)
-rpk connect lint --skip-env-var-check --verbose ./pipelines/
+rpk connect lint --skip-env-var-check --verbose "./pipelines/..."
 
 # Provide a dotenv file so env var substitutions can be resolved
 rpk connect lint --env-file .env.lint ./pipeline.yaml
@@ -82,9 +82,10 @@ rpk connect lint --env-file .env.lint ./pipeline.yaml
 
 ## rpk connect dry-run
 
-`rpk connect dry-run` extends lint by actually building every component and
-attempting to connect. It runs the full config parse, wires up the components,
-and calls `ConnectionTest()` on each — a lightweight probe that opens and
+`rpk connect dry-run` builds every component and attempts to connect. It parses
+the config, wires up the components, and calls `ConnectionTest()` on each. It
+does **not** lint a pipeline config, so a misspelled field passes: run
+`rpk connect lint` first. Each `ConnectionTest()` is a lightweight probe that opens and
 immediately closes the connection.
 
 **Exit code:** `0` = all connections succeeded (or returned "not supported").
@@ -117,9 +118,14 @@ rpk connect dry-run --env-file .env.staging ./pipeline.yaml
 rpk connect dry-run --redpanda-license "$(cat /etc/redpanda/redpanda.license)" \
   ./cdc-pipeline.yaml
 
-# Test a directory of pipelines
-rpk connect dry-run --verbose ./pipelines/
+# Test several pipeline files: pass the files or a quoted glob
+rpk connect dry-run --verbose './pipelines/*.yaml'
 ```
+
+A directory argument is read as a resource repository, not a set of pipelines:
+templates in `templates/` are registered and resources under
+`resources/{inputs,caches,processors,outputs}` are tested, but pipeline config
+files in the directory are not tested. See `rpk connect dry-run --help`.
 
 ### When dry-run is more useful than lint
 

@@ -216,11 +216,19 @@ The connector reads the `binlog_position` key from `checkpoint_cache`. If found:
 - **Skips the snapshot entirely** (even if `stream_snapshot: true`).
 - Starts binlog streaming from the saved position.
 
-### Cache cleared / binlog position expired
+### Cache cleared
 
-If the cache is cleared or the saved binlog position no longer exists on the MySQL server (binlog rotated away):
+If the cache is cleared (no stored `binlog_position`):
 - `stream_snapshot: true` — performs a fresh snapshot and restarts from the new snapshot position.
 - `stream_snapshot: false` — starts from the current live binlog position (gap in CDC coverage).
+
+### Binlog position expired or invalid
+
+If the server purges the binlog file that the stored position names, the input logs an error and
+reconnects repeatedly. It does **not** take a snapshot or skip to the current position. The stored
+position is a binlog file name and offset on one server, not a GTID, so it is also invalid after a
+failover to another server. In either case, recover by deleting the stored position from
+`checkpoint_cache`; the input then starts as in "Cache cleared" above.
 
 Ensure `binlog_expire_logs_seconds` (MySQL 8.0+; `expire_logs_days` was deprecated in 8.0 and removed in 8.4) or `expire_logs_days` (MySQL 5.7 / MariaDB) is set long enough that the pipeline can recover within the retention window (minimum 3 days recommended; 7 days is safe).
 
