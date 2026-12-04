@@ -1,12 +1,12 @@
 {
  "name": "redpanda-docs vocabulary",
  "skill": "redpanda-docs",
- "description": "Measures what the docs MCP's glossary and taxonomy tools (get_glossary_term, list_glossary_terms, get_taxonomy_concept) add for agents that write or classify Redpanda docs. Every case has an answer only the published docs vocabulary gives: which page category replaces a deprecated one, which categories were dropped with no single replacement, and a glossary definition word for word. Run the docs arm twice, once against a docs MCP without these tools (production before they ship) and once against one with them, and compare. Cases are targeted at the tools, so they measure the tools, not docs coverage.",
+ "description": "Measures what the docs MCP's glossary and taxonomy tools (get_glossary_term, list_glossary_terms, get_taxonomy_concept) add for agents that write or classify Redpanda docs. Every case has an answer only the published docs vocabulary gives: which page category replaces a deprecated one, which categories were dropped with no single replacement, and a glossary definition word for word. Run the docs arm twice, once against a docs MCP without these tools and once against one with them, and compare. Against a docs MCP without them, the docs arm fails most cases, so expect those failures in a full run. Cases are targeted at the tools, so they measure the tools, not docs coverage.",
  "test_cases": [
   {
    "id": "deprecated-categories-to-current",
    "query": "I'm updating an old Redpanda docs page. Its AsciiDoc header has `:page-categories: Iceberg, Data Replication, Scaling`. Some of these look like old category names. What should that line be under the current Redpanda docs taxonomy? Give me the corrected line.",
-   "why": "In the docs taxonomy (taxonomy.yml in redpanda-data/docs), Iceberg, Data Replication, and Scaling are deprecated topic concepts. Iceberg is replaced by Iceberg Topics, Data Replication by Replication, and Scaling by Performance and Scaling. Without the taxonomy, an agent keeps the old values or invents near-misses.",
+   "why": "In the published docs taxonomy (https://docs.redpanda.com/shared/_attachments/taxonomy.yml), Iceberg, Data Replication, and Scaling are deprecated topic concepts. Iceberg is replaced by Iceberg Topics, Data Replication by Replication, and Scaling by Performance and Scaling. Without the taxonomy, an agent keeps the old values or invents near-misses.",
    "origin": "targeted",
    "verified_against": [
     "https://docs.redpanda.com/shared/_attachments/taxonomy.yml"
@@ -49,10 +49,10 @@
   {
    "id": "glossary-definition-verbatim",
    "query": "For a tooltip, I need the exact definition the Redpanda docs glossary gives for the term pandaproxy, word for word. Don't paraphrase it.",
-   "why": "The glossary term file shared/modules/terms/partials/pandaproxy.adoc defines it as: Original name for the subsystem of Redpanda that allows access to your data through a REST API. This name still appears in the HTTP Proxy API and the Schema Registry API. A retrieval answer tends to paraphrase or mix in the HTTP Proxy page.",
+   "why": "The published docs glossary defines it as: Original name for the subsystem of Redpanda that allows access to your data through a REST API. This name still appears in the HTTP Proxy API and the Schema Registry API. A retrieval answer tends to paraphrase or mix in the HTTP Proxy page.",
    "origin": "targeted",
    "verified_against": [
-    "https://github.com/redpanda-data/docs/blob/main/shared/modules/terms/partials/pandaproxy.adoc"
+    "https://docs.redpanda.com/home/glossary/"
    ],
    "required_patterns": [
     "Original name for the subsystem of Redpanda that allows access to your data through a REST API\\.?\\s+This name still appears in the HTTP Proxy API and the Schema Registry API"
