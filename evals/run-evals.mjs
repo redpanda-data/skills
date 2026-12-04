@@ -55,6 +55,7 @@ const DOCS_TOOLS = [
   "list_config_properties",
   "get_connect_component",
   "list_connect_components",
+  "get_bloblang",
   "get_rpk_command",
   "list_rpk_commands",
 ].map((t) => `mcp__${DOCS_SERVER}__${t}`);
