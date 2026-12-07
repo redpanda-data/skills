@@ -54,3 +54,34 @@ test("a credential in an errored run's reason is redacted before it is logged", 
   assert.equal(redact("abc", { EVAL_DOCS_CLIENT_KEY: "a" }), "abc");
   assert.equal(redact(undefined, {}), "");
 });
+
+test("every pattern in every suite compiles the way the runner compiles it", () => {
+  // The suites use inline modifier groups such as (?-i:-h), which need Node 24
+  // or later. A pattern that does not compile errors every run of its case.
+  const suites = path.join(path.dirname(RUNNER), "suites");
+  const bad = [];
+  const walk = (node, where) => {
+    if (Array.isArray(node)) return node.forEach((n) => walk(n, where));
+    if (!node || typeof node !== "object") return;
+    for (const [key, value] of Object.entries(node)) {
+      const patterns =
+        key === "required_patterns" || key === "failure_patterns"
+          ? value
+          : (key === "args" || key === "match") && typeof value === "string"
+            ? [value]
+            : [];
+      for (const p of patterns) {
+        try {
+          new RegExp(p, "i");
+        } catch (e) {
+          bad.push(`${where}: ${e.message}`);
+        }
+      }
+      walk(value, where);
+    }
+  };
+  for (const file of fs.readdirSync(suites).filter((f) => f.endsWith(".eval.json"))) {
+    walk(JSON.parse(fs.readFileSync(path.join(suites, file), "utf-8")), file);
+  }
+  assert.deepEqual(bad, []);
+});
