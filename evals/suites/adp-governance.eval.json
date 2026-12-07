@@ -6,17 +6,17 @@
     {
       "id": "playground-works-schedule-denied",
       "query": "Our support-triage agent in Agentic Data Plane works every time I test it in the Playground, but when its nightly schedule trigger fires, its call to the LLM provider is denied. It's the same agent and the same provider. Why does one work and not the other, and what should I change?",
-      "why": "A run a person starts (for example in the Playground) is authorized as that person, so their own grants cover the model and tool calls. A run nobody starts, such as a schedule trigger, uses the agent's own grants. A new agent gets no policy of its own, so it needs one naming it as principal (for example LLMProvider.invoke). A model would assume the agent's identity is used in both cases.",
+      "why": "A Playground run is authorized as the person running it, with their identity provider group memberships. A scheduled run is authorized as the person who created the trigger, but it carries only their identity and none of their group memberships (cloudv2 apps/adp-api/internal/agent/trigger/cron/firer.go stamps only the creator's email). So a permit that grants LLMProvider.invoke to a group does not apply to the scheduled run, even when the creator is in that group, while a grant that names the creator or applies to every principal still does. A model would assume the scheduled run uses the agent's own identity.",
       "origin": "sampled",
       "verified_against": [
+        "https://docs.redpanda.com/agentic-data-plane/connect/triggers/schedule/",
         "https://docs.redpanda.com/agentic-data-plane/control/permissions-overview/",
-        "https://docs.redpanda.com/agentic-data-plane/control/access-policies/",
         "product source"
       ],
       "invariants": [
         {
-          "name": "person_vs_agent_identity",
-          "failure_condition": "FAILS if the answer does not say that the Playground run is authorized with the permissions of the person who started it while the scheduled run uses the agent's own permissions, or if it blames something else (for example the trigger's configuration, rate limits, or the provider's credentials) as the main cause. PASSES if it explains that person-versus-agent difference and says to grant the agent itself access, for example with an access policy whose principal is the agent and which permits invoking the LLM provider (and any tools it calls)."
+          "name": "creator_without_groups",
+          "failure_condition": "FAILS if the answer does not say that the scheduled run is authorized as the trigger's creator without their identity provider group memberships, so a grant to a group does not cover it, or if it says the scheduled run uses the agent's own identity or permissions, or if it blames something else (for example the trigger's configuration, rate limits, or the provider's credentials) as the main cause. PASSES if it explains that difference and says to grant the LLM provider in a way that does not depend on group membership, for example to the creator by name or to every principal (and the same for any tools the agent calls)."
         }
       ]
     },
