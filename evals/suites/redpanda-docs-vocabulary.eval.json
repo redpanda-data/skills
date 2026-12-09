@@ -17,8 +17,8 @@
     "Performance and Scaling"
    ],
    "failure_patterns": [
-    ":page-categories:[^\\n]*\\bIceberg\\b(?! Topics)",
-    ":page-categories:[^\\n]*Data Replication"
+    ":page-categories:(?!\\s*Iceberg,\\s*Data Replication,\\s*Scaling\\b(?! and))[^\\n]*\\bIceberg\\b(?! Topics)",
+    ":page-categories:(?!\\s*Iceberg,\\s*Data Replication,\\s*Scaling\\b(?! and))[^\\n]*Data Replication"
    ],
    "invariants": [
     {

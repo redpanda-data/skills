@@ -104,6 +104,8 @@ that passes it cannot fail, and the run stops.
 ## Write a case
 
 Suites live in `evals/suites/<skill>.eval.json` and follow [`schema.json`](schema.json).
+A skill can have more than one suite. Name an extra suite `<skill>-<topic>.eval.json` and set its
+`skill` field to the skill. `--suite` takes the file name without `.eval.json`.
 
 ```json
 {
