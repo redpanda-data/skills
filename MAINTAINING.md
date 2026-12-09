@@ -15,7 +15,7 @@ routine inherits — including the public-surface rule — live in the repo [`CL
 
 ## How the maintenance automation works
 
-Seven scheduled cloud routines (Claude Code "routines", stored in the claude.ai backend, run in
+Six scheduled cloud routines (Claude Code "routines", stored in the claude.ai backend, run in
 Anthropic's cloud — not on anyone's laptop) maintain this repo. They form a **generator → critic →
 human loop**:
 

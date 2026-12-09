@@ -49,6 +49,8 @@ const RESULTS_DIR = path.join(EVAL_DIR, "results");
 // skills/). It runs only when named in --arms.
 const DEFAULT_ARMS = ["baseline", "skill", "docs", "both", "installed"];
 const ARMS = [...DEFAULT_ARMS, "connect-plugin"];
+// The arms that load the suite's own skill from skills/.
+const SKILL_ARMS = ["skill", "both", "installed"];
 const CONNECT_PLUGIN_DIR = process.env.EVAL_CONNECT_PLUGIN_DIR;
 const DOCS_MCP_URL = process.env.EVAL_DOCS_MCP_URL ?? "https://docs.redpanda.com/mcp";
 const DOCS_SERVER = "redpanda-docs";
@@ -154,7 +156,9 @@ const RUNNER_REV = (() => {
 })();
 const hash = (text) => crypto.createHash("sha256").update(text).digest("hex").slice(0, 12);
 
-function loadSuites(names) {
+// readsSkill is false when no selected arm loads the suite's own skill, so a
+// suite whose skill has left this repo can still run in those arms.
+function loadSuites(names, readsSkill = true) {
   const files = fs
     .readdirSync(SUITES_DIR)
     .filter((f) => f.endsWith(".eval.json"))
@@ -174,7 +178,7 @@ function loadSuites(names) {
       const unknown = Object.keys(c).filter((k) => !CASE_KEYS.has(k));
       if (unknown.length) die(`${f}: case ${c.id} has unknown key(s): ${unknown.join(", ")}`);
     }
-    if (!fs.existsSync(path.join(REPO_ROOT, "skills", suite.skill, "SKILL.md"))) {
+    if (readsSkill && !fs.existsSync(path.join(REPO_ROOT, "skills", suite.skill, "SKILL.md"))) {
       die(`${f}: skill "${suite.skill}" has no skills/${suite.skill}/SKILL.md`);
     }
     return suite;
@@ -667,7 +671,7 @@ function report(opts) {
 async function main() {
   const opts = parseArgs(process.argv);
   if (opts.report.length) return report(opts);
-  const suites = loadSuites(opts.suites);
+  const suites = loadSuites(opts.suites, opts.arms.some((a) => SKILL_ARMS.includes(a)));
   const want = new Set(opts.cases);
   const selected = suites
     .map((s) => ({ ...s, test_cases: s.test_cases.filter((c) => !want.size || want.has(c.id)) }))

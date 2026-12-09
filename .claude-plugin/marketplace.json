@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "redpanda",
-      "description": "Skills for Redpanda's five products (Streaming, SQL, Cloud, Agentic Data Plane) plus the rpk CLI, grounded in Redpanda source, docs, and APIs.",
+      "description": "Skills for Redpanda Streaming, SQL, Cloud, and the Agentic Data Plane, plus the rpk CLI, grounded in Redpanda source, docs, and APIs.",
       "author": {
         "name": "Redpanda Data"
       },

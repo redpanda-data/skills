@@ -1,7 +1,7 @@
 # Skills Sync Routines
 
-Seven scheduled routines maintain this repo: five weekly per-product generators (Agentic
-Data Plane, Cloud, Core, SQL, Connect), a read-only critic that reviews their PRs every
+Six scheduled routines maintain this repo: four weekly per-product generators (Agentic
+Data Plane, Cloud, Core, SQL), a read-only critic that reviews their PRs every
 6 hours, and a monthly drift audit that re-verifies every source-grounded skill from
 scratch. [`MAINTAINING.md`](./MAINTAINING.md) explains how the generator → critic → human
 process works and how to operate it; the guardrails every routine inherits live in the

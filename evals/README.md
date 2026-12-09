@@ -3,7 +3,7 @@
 These evals answer one question about each skill: **does it give an agent anything the
 published Redpanda docs do not?**
 
-Every case is a user question, asked in five arms and graded the same way in each:
+Every case is a user question, asked in each arm and graded the same way in each:
 
 | Arm | Skill in context | Docs MCP server |
 |---|---|---|
@@ -18,6 +18,15 @@ The docs arms use the Redpanda Docs MCP server at `https://docs.redpanda.com/mcp
 with the plugin gets, so it shows whether an agent consults the docs on its own. It overstates
 real use in one way: the runner always puts the full `redpanda-docs` SKILL.md in the system
 prompt, while a plugin user gets that skill only when the model loads it.
+
+A sixth arm, `connect-plugin`, runs only when you name it in `--arms`. It is `installed` with
+the skills of the `redpanda-connect` plugin in place of the suite's own skill, so it shows
+whether that plugin covers what a Connect skill carried. Set `EVAL_CONNECT_PLUGIN_DIR` to the
+plugin directory in a checkout of the Connect repo (`.claude-plugin/plugins/redpanda-connect`,
+the one holding `skills/`). This repo has no Connect suite. To rerun the comparison, restore
+`evals/suites/connect-cdc-postgres.eval.json` from Git history and run it with
+`--arms baseline,docs,connect-plugin`. Those arms do not read the suite's own skill, so the
+suite loads without its `skills/` directory.
 
 ## Reading the result
 

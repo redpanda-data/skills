@@ -118,7 +118,7 @@ nested settings) and a final verification pass.
 
 The skills are kept in sync with Redpanda's source by a fleet of scheduled maintenance
 routines — a **generator → critic → human-merge** loop per product, plus a monthly drift
-audit — covering all five products. See **[MAINTAINING.md](./MAINTAINING.md)** for how the
+audit. See **[MAINTAINING.md](./MAINTAINING.md)** for how the
 process works and how to operate it. Each source-grounded skill carries a
 `references/SOURCES.md` that maps its claims to the upstream source.
 
