@@ -32,6 +32,7 @@ GRANT REPLICATION SLAVE  ON *.* TO 'cdc_user'@'%';
 GRANT REPLICATION CLIENT ON *.* TO 'cdc_user'@'%';
 GRANT SELECT             ON mydb.* TO 'cdc_user'@'%';
 GRANT LOCK TABLES        ON mydb.* TO 'cdc_user'@'%';  -- required for snapshot (FLUSH TABLES ... WITH READ LOCK)
+GRANT RELOAD             ON *.* TO 'cdc_user'@'%';     -- snapshot also needs RELOAD (or FLUSH_TABLES on MySQL 8.0+)
 FLUSH PRIVILEGES;
 ```
 

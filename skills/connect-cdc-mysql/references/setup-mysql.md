@@ -73,6 +73,7 @@ The CDC user needs:
 - `REPLICATION CLIENT` — to call `SHOW MASTER STATUS` (MySQL 5.7/8.0) or `SHOW BINARY LOG STATUS` (MySQL 8.4+)
 - `SELECT` — to read rows during the snapshot phase
 - `LOCK TABLES` — required for `FLUSH TABLES <tables> WITH READ LOCK` during snapshot (SELECT alone does not grant locking ability)
+- `RELOAD` (or, on MySQL 8.0+, the narrower dynamic privilege `FLUSH_TABLES`) — also required to take a snapshot
 
 ```sql
 -- MySQL 5.7 / MariaDB
@@ -81,6 +82,7 @@ GRANT REPLICATION SLAVE  ON *.* TO 'cdc_user'@'%';
 GRANT REPLICATION CLIENT ON *.* TO 'cdc_user'@'%';
 GRANT SELECT             ON mydb.* TO 'cdc_user'@'%';
 GRANT LOCK TABLES        ON mydb.* TO 'cdc_user'@'%';
+GRANT RELOAD             ON *.* TO 'cdc_user'@'%';   -- or GRANT FLUSH_TABLES ON *.* on MySQL 8.0+
 FLUSH PRIVILEGES;
 
 -- MySQL 8.x (same grants, but password auth plugin differs)
@@ -89,6 +91,7 @@ GRANT REPLICATION SLAVE  ON *.* TO 'cdc_user'@'%';
 GRANT REPLICATION CLIENT ON *.* TO 'cdc_user'@'%';
 GRANT SELECT             ON mydb.* TO 'cdc_user'@'%';
 GRANT LOCK TABLES        ON mydb.* TO 'cdc_user'@'%';
+GRANT RELOAD             ON *.* TO 'cdc_user'@'%';   -- or GRANT FLUSH_TABLES ON *.* on MySQL 8.0+
 FLUSH PRIVILEGES;
 ```
 

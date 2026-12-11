@@ -4,7 +4,7 @@ description: >-
   Manage Redpanda topics and produce or consume records from the CLI with the
   `rpk topic` command group, and look up topic settings in the Redpanda docs.
   Use when creating, altering, trimming, or deleting topics, inspecting storage
-  with describe-storage, or producing and consuming records with rpk. For Cloud login
+  with rpk topic storage, or producing and consuming records with rpk. For Cloud login
   and profile setup, see /redpanda:rpk-cloud, and for Schema Registry subjects
   and schemas, see /redpanda:rpk-registry.
 ---
@@ -57,5 +57,6 @@ If the Docs MCP server refuses for quota and you can't fetch the page, tell the
 user to sign in through `/mcp` rather than answering from memory.
 
 `rpk topic <subcommand> --help` on the installed rpk is the live check for
-flags in that version. `describe-storage` needs the Admin API, so it does not
-work on Redpanda Cloud; every other `rpk topic` subcommand does.
+flags in that version. `rpk topic storage` (which replaces the deprecated
+`describe-storage`) needs the Admin API, so it does not work on Redpanda Cloud;
+every other `rpk topic` subcommand does.

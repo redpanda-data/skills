@@ -353,7 +353,7 @@ Minimum time between Scan requests per segment. Increase to limit RCU consumptio
 | Default | `true` |
 | Advanced | yes |
 
-When `true`, the connector records the RFC3339Nano timestamp of each item seen during the snapshot (using the snapshot start time). CDC events for the same item key are dropped if their `ApproximateCreationDateTime` timestamp is at or before the snapshot's recorded timestamp for that item. This prevents a single item from appearing in both the snapshot output and the CDC stream with conflicting values. The comparison is timestamp-based, not DynamoDB stream sequence number-based.
+When `true`, the connector records the RFC3339Nano timestamp of each item seen during the snapshot (using the snapshot start time). CDC events for the same item key are dropped if they are stamped more than 1 minute before the snapshot start (a clock-skew tolerance; writes in the minute before the snapshot start can appear as duplicates, and a host clock more than 1 minute ahead of AWS can drop writes made just after it). This prevents a single item from appearing in both the snapshot output and the CDC stream with conflicting values. The comparison is timestamp-based, not DynamoDB stream sequence number-based.
 
 If the deduplication buffer (sized by `snapshot_buffer_size`) overflows, deduplication is disabled and duplicates may occur. The metric `dynamodb_cdc_snapshot_buffer_overflow` is incremented when this happens.
 

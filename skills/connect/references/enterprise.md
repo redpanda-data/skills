@@ -224,7 +224,7 @@ input:
 input:
   aws_dynamodb_cdc:
     tables: []
-    table_discovery_mode: single        # advanced — single | tag-based
+    table_discovery_mode: single        # advanced — single | tag (includelist: legacy)
     table_tag_filter: ""                # advanced
     table_discovery_interval: 5m        # advanced
     checkpoint_table: redpanda_dynamodb_checkpoints
@@ -234,7 +234,7 @@ input:
     checkpoint_limit: 1000              # advanced
     max_tracked_shards: 10000           # advanced
     throttle_backoff: 100ms             # advanced
-    snapshot_mode: none                 # none | initial snapshot via parallel scan
+    snapshot_mode: none                 # none | snapshot_only | snapshot_and_cdc
     snapshot_segments: 1                # advanced
     snapshot_batch_size: 100            # advanced
     snapshot_throttle: 100ms            # advanced
@@ -317,7 +317,7 @@ Scaffold the full field set with `rpk connect create sap_hana`.
 ### AI/ML processors (certified — no license gate)
 
 AI/ML inference processors are **certified** tier, not enterprise: at Connect
-v4.116.1 all 16 are still marked `certified` in the component catalog
+v4.120.0 all 16 are still marked `certified` in the component catalog
 (`internal/plugins/info.csv`) and their source is Apache-2.0 with no runtime
 license check. (This section previously called them enterprise connectors —
 that was wrong.) They are documented here because they pair with the

@@ -312,7 +312,7 @@ Supported URN schemes (from `parseSecretsLookupURN`):
 | `test:` | Test stub | Returns `key + " " + host` (testing only) |
 
 The `trimPrefix` query parameter strips a prefix from looked-up keys. URNs are
-tried in order; the first hit wins. The same `--secrets`/`--secrets-uris`
+tried in order; the first hit wins. The same `--secrets`
 mechanism is honored by `rpk connect lint` (`--secrets` flag) — see
 `lint-and-validate.md`.
 

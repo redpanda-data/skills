@@ -337,9 +337,9 @@ regardless of this setting.
 **Type**: `int` | **Required**: no | **Default**: `1` | **Advanced**
 **Lint rule**: must be ≥ 1.
 
-Controls intra-collection snapshot parallelism. All configured collections are
-always snapshotted concurrently (one goroutine per collection) regardless of
-this setting. This field controls how each individual collection is read:
+Controls snapshot parallelism. The limit applies to all collections together,
+so with `1` the input reads the collections one at a time. This field also
+controls how each individual collection is read:
 
 - `1` (default): a single sequential cursor scan per collection.
 - `> 1`: each collection is split into `snapshot_parallelism` `_id`-range

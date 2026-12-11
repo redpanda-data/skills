@@ -66,13 +66,16 @@ REMOVE example (`newImage` absent, not null):
 
 ### Snapshot record (READ)
 
-Snapshot records are emitted when `snapshot_mode` is `snapshot_only` or `snapshot_and_cdc`. They always use `eventName: READ` and only include `newImage`:
+Snapshot records are emitted when `snapshot_mode` is `snapshot_only` or `snapshot_and_cdc`. They always use `eventName: READ`, carry the whole item in `newImage`, and carry its primary key in `keys`, as stream events do:
 
 ```json
 {
   "tableName": "orders",
   "eventName": "READ",
   "dynamodb": {
+    "keys": {
+      "orderId": "ORD-001"
+    },
     "newImage": {
       "orderId": "ORD-001",
       "customerId": "CUST-42",
@@ -325,7 +328,7 @@ In `snapshot_and_cdc` mode the connector follows this sequence:
 
 An item modified during the snapshot may appear in both the snapshot output and the CDC stream. With `snapshot_deduplicate: true` (default):
 - The connector records the RFC3339Nano snapshot-start timestamp for each item key seen during the snapshot.
-- CDC events for the same item key are dropped if their `ApproximateCreationDateTime` timestamp is at or before the snapshot's recorded timestamp for that item. This comparison is timestamp-based, not DynamoDB stream sequence number-based.
+- CDC events for the same item key are dropped if they are stamped more than 1 minute before the snapshot start (a clock-skew tolerance). Writes made in the minute before the snapshot start can therefore appear as duplicates, and a host clock more than 1 minute ahead of the AWS clock can drop writes made just after the snapshot start. This comparison is timestamp-based, not DynamoDB stream sequence number-based.
 - If `snapshot_buffer_size` is exceeded, deduplication is disabled and the `dynamodb_cdc_snapshot_buffer_overflow` metric is incremented. Duplicates may occur but no data is lost.
 
 If the connector restarts after a completed snapshot:

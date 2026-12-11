@@ -33,7 +33,7 @@ sudo mv redpanda-connect /usr/local/bin/
 redpanda-connect --version
 ```
 
-Requires a TigerBeetle cluster version 0.16.57 or later, and the Connect TigerBeetle client version must not be newer than the cluster version.
+Requires a minimum TigerBeetle cluster version, which the `tigerbeetle_cdc` reference page states for your Connect release, and the Connect TigerBeetle client version must not be newer than the cluster version (an older cluster evicts the client with `Client was evicted; release too new.`). Upgrade the cluster before Connect.
 
 ### 2. Create the pipeline config
 

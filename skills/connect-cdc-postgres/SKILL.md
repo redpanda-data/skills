@@ -36,8 +36,8 @@ incompatible with `stream_snapshot: true`.
 signal is only logged; replication continues and nothing else reports it.
 
 1. It is in `tables`, or `tables` is empty.
-2. It has a primary key, and no key column is `bytea`, `interval`, `bit`, `bit varying`, or a range
-   or multirange type (check `format_type` of the key columns, not just that a key exists). No
+2. It has a primary key, and no key column is `bytea`, an array, or a domain over `tsrange`
+   (check `format_type` of the key columns, not just that a key exists). No
    setting works around a rejected key type; changing the key is a schema change, so stop and ask
    the user.
 3. If it is partitioned, `pglog_stream_<slot_name>` has `publish_via_partition_root = true`.

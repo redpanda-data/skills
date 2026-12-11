@@ -24,8 +24,8 @@ the docs (last section).
 **Before you delete a secret, find what still uses it.** `rpk ai secret delete` checks no
 references, and a secret's value can't be read back, so a deleted secret can't be restored and
 every resource that names it fails at its next call. Read the MCP servers, LLM providers, OAuth
-providers and clients, and agents (`list -o yaml`) for the secret's ID first. If anything still
-uses it, tell the user what, and ask before deleting.
+providers and clients, triggers, and agents (`list -o yaml`) for the secret's ID first. If
+anything still uses it, tell the user what, and ask before deleting.
 
 **To deny one tool on one MCP server, name the tool alone and pin the server in a `when` clause.**
 Cedar identifies a tool by its name only, so write `resource == McpServerTool::"<tool>"` with

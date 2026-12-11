@@ -136,6 +136,7 @@ The connector resolves the stream ARN by calling `DescribeTable` on the source t
         "dynamodb:DescribeTable",
         "dynamodb:GetItem",
         "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
         "dynamodb:Query"
       ],
       "Resource": "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/redpanda_dynamodb_checkpoints"
@@ -159,7 +160,9 @@ Add `dynamodb:Scan` on the source table:
 
 ### Additional permissions for tag-based discovery (`table_discovery_mode: tag`)
 
-Add `ListTables` and `ListTagsOfResource` (table-level ARN or wildcard):
+Add `ListTables`, plus `DescribeTable` and `ListTagsOfResource` on every table in the region (not
+only the tables that match the filter). A table the input can't describe or read tags from is
+skipped with a warning:
 
 ```json
 {
@@ -167,6 +170,7 @@ Add `ListTables` and `ListTagsOfResource` (table-level ARN or wildcard):
   "Effect": "Allow",
   "Action": [
     "dynamodb:ListTables",
+    "dynamodb:DescribeTable",
     "dynamodb:ListTagsOfResource"
   ],
   "Resource": "*"
@@ -206,6 +210,7 @@ Add `ListTables` and `ListTagsOfResource` (table-level ARN or wildcard):
         "dynamodb:DescribeTable",
         "dynamodb:GetItem",
         "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
         "dynamodb:Query"
       ],
       "Resource": "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/redpanda_dynamodb_checkpoints"
