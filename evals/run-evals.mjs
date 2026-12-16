@@ -44,29 +44,17 @@ const RESULTS_DIR = path.join(EVAL_DIR, "results");
 const ARMS = ["baseline", "skill", "docs", "both", "installed"];
 const DOCS_MCP_URL = process.env.EVAL_DOCS_MCP_URL ?? "https://docs.redpanda.com/mcp";
 const DOCS_SERVER = "redpanda-docs";
-// The read tools only. give_feedback writes to a real service, so it is denied
-// as well as left off the allow-list.
-const DOCS_TOOLS = [
-  "ask_redpanda_question",
-  "search_api_reference",
-  "get_api_reference_content",
-  "list_api_reference_pages",
-  "get_config_property",
-  "list_config_properties",
-  "get_connect_component",
-  "list_connect_components",
-  "get_bloblang",
-  "get_rpk_command",
-  "list_rpk_commands",
-].map((t) => `mcp__${DOCS_SERVER}__${t}`);
-// Allowed when the server has them, but not required: newer tools, so one
-// allow-list runs against a server with and without them (the vocabulary
-// suite compares exactly that). The report records which ones each run had.
-const OPTIONAL_DOCS_TOOLS = [
-  "get_glossary_term",
-  "list_glossary_terms",
-  "get_taxonomy_concept",
-].map((t) => `mcp__${DOCS_SERVER}__${t}`);
+// Every tool the docs server offers, read from the server itself, so a tool the
+// server adds is available without a change here. give_feedback writes to a
+// real service, so it is denied, and a deny rule beats this allow rule.
+const DOCS_TOOL_PREFIX = `mcp__${DOCS_SERVER}__`;
+const DOCS_ALLOW = `mcp__${DOCS_SERVER}`;
+// Newer tools that a server may not have. Nothing requires them: the
+// vocabulary suite compares a server with and without them, and the report
+// records which ones each run had.
+const OPTIONAL_DOCS_TOOLS = ["get_glossary_term", "list_glossary_terms", "get_taxonomy_concept"].map(
+  (t) => `${DOCS_TOOL_PREFIX}${t}`,
+);
 const DOCS_DENIED = [`mcp__${DOCS_SERVER}__give_feedback`];
 // Anonymous callers get a handful of tool calls a day per network address, which
 // one suite exhausts. A trusted client key is not metered, and attributes the
@@ -305,7 +293,7 @@ async function runSubject(suite, testCase, arm, model) {
       const server = { type: "http", url: DOCS_MCP_URL };
       if (DOCS_CLIENT_KEY) server.headers = { "x-client-key": DOCS_CLIENT_KEY };
       servers[DOCS_SERVER] = server;
-      allowed.push(...DOCS_TOOLS, ...OPTIONAL_DOCS_TOOLS);
+      allowed.push(DOCS_ALLOW);
     }
     // A behavioral case's mocked tools are part of the scenario, not knowledge,
     // so every arm gets them, baseline included. The whole mock surface is
@@ -332,7 +320,6 @@ async function runSubject(suite, testCase, arm, model) {
     }
     if (withDocs) {
       args.push("--disallowed-tools", DOCS_DENIED.join(","));
-      expected.push(...DOCS_TOOLS);
     }
     args.push("--tools", INERT_BUILTIN);
 
@@ -344,8 +331,12 @@ async function runSubject(suite, testCase, arm, model) {
     // leaked in. Missing docs tools means the server did not connect, and the
     // docs arm would be scored on an answer that never had the docs.
     const available = new Set(run.tools ?? []);
-    const extra = [...available].filter((t) => !expected.includes(t) && !DOCS_DENIED.includes(t) && !(withDocs && OPTIONAL_DOCS_TOOLS.includes(t)));
+    const isDocsTool = (t) => t.startsWith(DOCS_TOOL_PREFIX) && !DOCS_DENIED.includes(t);
+    const extra = [...available].filter(
+      (t) => !expected.includes(t) && !DOCS_DENIED.includes(t) && !(withDocs && isDocsTool(t)),
+    );
     const missing = expected.filter((t) => !available.has(t));
+    if (withDocs && ![...available].some(isDocsTool)) missing.push(`${DOCS_TOOL_PREFIX}*`);
     if (extra.length) throw new Error(`subject had tools its arm should not: ${extra.join(", ")}`);
     if (missing.length) throw new Error(`subject lacked tools its arm needs: ${missing.join(", ")}`);
     // The quota refusal comes back as an ordinary tool result, so the subject
@@ -373,7 +364,7 @@ async function runSubject(suite, testCase, arm, model) {
     ];
     if (leaked.length) throw new Error(`subject loaded what its arm should not: ${leaked.join(", ")}`);
     run.docsCalls = run.toolCalls.filter((c) => c.name.startsWith(`mcp__${DOCS_SERVER}__`)).length;
-    run.optionalDocsTools = OPTIONAL_DOCS_TOOLS.filter((t) => available.has(t)).map((t) => t.split("__").pop());
+    run.optionalDocsTools = OPTIONAL_DOCS_TOOLS.filter((t) => available.has(t)).map((t) => t.slice(DOCS_TOOL_PREFIX.length));
     // Grade from the mock's own log, not the transcript: the log is what the
     // tools actually received.
     run.mockCalls = fs.existsSync(mockLog)
