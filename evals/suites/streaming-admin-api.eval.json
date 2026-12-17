@@ -129,7 +129,7 @@
       ],
       "invariants": [
         {
-          "name": "whole_link_failed_over",
+          "name": "all_active_topics_failed_over",
           "failure_condition": "FAILS if the answer says only orders was failed over, or that the request would have been rejected for an unknown field. PASSES if it says the unknown topic key was ignored, so the call failed over every active shadow topic of the dr-east link, and that a single topic needs the shadow_topic_name field (shadowTopicName in JSON)."
         }
       ]
