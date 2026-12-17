@@ -28,6 +28,11 @@ the one holding `skills/`). This repo has no Connect suite. To rerun the compari
 `--arms baseline,docs,connect-plugin`. Those arms do not read the suite's own skill, so the
 suite loads without its `skills/` directory.
 
+Like `installed`, the `connect-plugin` arm overstates real use: the runner puts every skill of
+the plugin, and every recipe they name, in the system prompt, while a plugin user gets a skill
+only when the model loads it. A pass shows that the plugin's text holds the procedure, not that
+an agent would find it.
+
 ## Reading the result
 
 Each case gets a verdict from its pass rates:

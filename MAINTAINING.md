@@ -150,6 +150,12 @@ generates changes for it. Changes are made by hand following "Changing the Model
 It still carries a `SOURCES.md` (CI requires one) that maps each doc to the script functions
 it describes.
 
+### The `redpanda-connect` plugin
+
+The marketplace lists the `redpanda-connect` plugin from the `main` branch of the Connect repo.
+Its content is written and reviewed in that repo only. Nothing in this repo reviews it, and no
+routine here generates changes for it.
+
 ## Operating the routines
 
 - **Where they live / how to manage them:** the dashboard at https://claude.ai/code/routines, or the
