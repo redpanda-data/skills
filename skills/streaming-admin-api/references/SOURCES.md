@@ -7,7 +7,9 @@ for everything else. This file maps only the claims the skill still makes.
 Source of truth is the Admin API server, its Swagger specs and its ConnectRPC `.proto` files
 in the **public** repo `redpanda-data/redpanda`. Verify against the current stable release
 tag, not `dev`. The claims below were checked at tag `v26.2.2`, the latest release tag in the
-public repo on 2026-11-10. Paths are relative to that repo.
+public repo on 2026-11-10. Paths are relative to that repo. The `FailOver` row was re-checked at
+`v26.3.1` in the **private** repo `redpanda-data/streaming-enterprise` (drift audit 2026-12),
+because the public repo has no 26.3 release tag yet; the paths are the same in both repos.
 
 ## How to work: line, source, eval case
 
