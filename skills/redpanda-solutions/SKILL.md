@@ -8,7 +8,7 @@ description: >-
   reference design, blueprint, or worked example for it, wants to take a
   Redpanda solution to production, or pastes a "Take this design to
   production" prompt. For product facts such as topic, client, and Connect
-  configuration, see `/redpanda:streaming` and `/redpanda:connect`.
+  configuration, see `/redpanda:streaming` and the `redpanda-connect` plugin.
 ---
 
 # Redpanda Solutions
