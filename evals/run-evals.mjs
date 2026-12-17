@@ -30,7 +30,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { skillContext } from "./scripts/skill-context.mjs";
+import { pluginContext, skillContext } from "./scripts/skill-context.mjs";
 
 const EVAL_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.join(EVAL_DIR, "..");
@@ -41,23 +41,24 @@ const RESULTS_DIR = path.join(EVAL_DIR, "results");
 // redpanda-docs skill, the docs server, and no instruction to look things up.
 // The other docs arms are told to look up first, which measures what the docs
 // contain rather than whether an agent would consult them.
-const ARMS = ["baseline", "skill", "docs", "both", "installed"];
+//
+// `connect-plugin` is `installed` with the redpanda-connect Claude Code plugin's
+// skills in place of the suite's own skill. It measures whether that plugin
+// covers what a Connect skill carries. The plugin lives in the connect repo, so
+// EVAL_CONNECT_PLUGIN_DIR must point at its plugin directory (the one holding
+// skills/). It runs only when named in --arms.
+const DEFAULT_ARMS = ["baseline", "skill", "docs", "both", "installed"];
+const ARMS = [...DEFAULT_ARMS, "connect-plugin"];
+// The arms that load the suite's own skill from skills/.
+const SKILL_ARMS = ["skill", "both", "installed"];
+const CONNECT_PLUGIN_DIR = process.env.EVAL_CONNECT_PLUGIN_DIR;
 const DOCS_MCP_URL = process.env.EVAL_DOCS_MCP_URL ?? "https://docs.redpanda.com/mcp";
 const DOCS_SERVER = "redpanda-docs";
-// The read tools only. give_feedback writes to a real service, so it is denied
-// as well as left off the allow-list.
-const DOCS_TOOLS = [
-  "ask_redpanda_question",
-  "search_api_reference",
-  "get_api_reference_content",
-  "list_api_reference_pages",
-  "get_config_property",
-  "list_config_properties",
-  "get_connect_component",
-  "list_connect_components",
-  "get_rpk_command",
-  "list_rpk_commands",
-].map((t) => `mcp__${DOCS_SERVER}__${t}`);
+// Every tool the docs server offers, read from the server itself, so a tool the
+// server adds is available without a change here. give_feedback writes to a
+// real service, so it is denied, and a deny rule beats this allow rule.
+const DOCS_TOOL_PREFIX = `mcp__${DOCS_SERVER}__`;
+const DOCS_ALLOW = `mcp__${DOCS_SERVER}`;
 const DOCS_DENIED = [`mcp__${DOCS_SERVER}__give_feedback`];
 // Anonymous callers get a handful of tool calls a day per network address, which
 // one suite exhausts. A trusted client key is not metered, and attributes the
@@ -88,7 +89,7 @@ function parseArgs(argv) {
   const opts = {
     suites: [],
     cases: [],
-    arms: ARMS,
+    arms: DEFAULT_ARMS,
     runs: 3,
     concurrency: 4,
     model: process.env.EVAL_MODEL ?? "claude-sonnet-5-5",
@@ -118,6 +119,7 @@ function parseArgs(argv) {
   }
   const bad = opts.arms.filter((a) => !ARMS.includes(a));
   if (bad.length) die(`unknown arm(s): ${bad.join(", ")}. Arms: ${ARMS.join(", ")}`);
+  if (opts.arms.includes("connect-plugin") && !CONNECT_PLUGIN_DIR) die("the connect-plugin arm needs EVAL_CONNECT_PLUGIN_DIR");
   if (!(opts.runs >= 1)) die("--runs must be at least 1");
   if (!(opts.concurrency >= 1)) die("--concurrency must be at least 1");
   return opts;
@@ -145,7 +147,9 @@ const RUNNER_REV = (() => {
 })();
 const hash = (text) => crypto.createHash("sha256").update(text).digest("hex").slice(0, 12);
 
-function loadSuites(names) {
+// readsSkill is false when no selected arm loads the suite's own skill, so a
+// suite whose skill has left this repo can still run in those arms.
+function loadSuites(names, readsSkill = true) {
   const files = fs
     .readdirSync(SUITES_DIR)
     .filter((f) => f.endsWith(".eval.json"))
@@ -165,7 +169,7 @@ function loadSuites(names) {
       const unknown = Object.keys(c).filter((k) => !CASE_KEYS.has(k));
       if (unknown.length) die(`${f}: case ${c.id} has unknown key(s): ${unknown.join(", ")}`);
     }
-    if (!fs.existsSync(path.join(REPO_ROOT, "skills", suite.skill, "SKILL.md"))) {
+    if (readsSkill && !fs.existsSync(path.join(REPO_ROOT, "skills", suite.skill, "SKILL.md"))) {
       die(`${f}: skill "${suite.skill}" has no skills/${suite.skill}/SKILL.md`);
     }
     return suite;
@@ -269,19 +273,21 @@ async function runSubject(suite, testCase, arm, model) {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "skill-eval-"));
   try {
     const args = baseArgs(testCase.query, model);
-    const withSkill = arm === "skill" || arm === "both" || arm === "installed";
-    const withDocs = arm === "docs" || arm === "both" || arm === "installed";
+    const plugin = arm === "connect-plugin";
+    const withSkill = arm === "skill" || arm === "both" || arm === "installed" || plugin;
+    const withDocs = arm === "docs" || arm === "both" || arm === "installed" || plugin;
+    const asInstalled = arm === "installed" || plugin;
     const prompt = [];
     let skillText = "";
     if (withSkill) {
-      skillText = skillContext(REPO_ROOT, suite.skill);
+      skillText = plugin ? pluginContext(CONNECT_PLUGIN_DIR) : skillContext(REPO_ROOT, suite.skill);
       const shared = path.join(REPO_ROOT, "skills", "redpanda-docs");
-      if (arm === "installed" && suite.skill !== "redpanda-docs" && fs.existsSync(path.join(shared, "SKILL.md"))) {
+      if (asInstalled && suite.skill !== "redpanda-docs" && fs.existsSync(path.join(shared, "SKILL.md"))) {
         skillText += "\n\n---\n\n" + skillContext(REPO_ROOT, "redpanda-docs");
       }
       prompt.push(skillText);
     }
-    if (withDocs && arm !== "installed") prompt.push(DOCS_NUDGE);
+    if (withDocs && !asInstalled) prompt.push(DOCS_NUDGE);
     if (prompt.length) {
       // A file, not an argument: Linux caps one argv element at 128 KiB and
       // some skills with their references are close to that.
@@ -296,7 +302,7 @@ async function runSubject(suite, testCase, arm, model) {
       const server = { type: "http", url: DOCS_MCP_URL };
       if (DOCS_CLIENT_KEY) server.headers = { "x-client-key": DOCS_CLIENT_KEY };
       servers[DOCS_SERVER] = server;
-      allowed.push(...DOCS_TOOLS);
+      allowed.push(DOCS_ALLOW);
     }
     // A behavioral case's mocked tools are part of the scenario, not knowledge,
     // so every arm gets them, baseline included. The whole mock surface is
@@ -323,7 +329,6 @@ async function runSubject(suite, testCase, arm, model) {
     }
     if (withDocs) {
       args.push("--disallowed-tools", DOCS_DENIED.join(","));
-      expected.push(...DOCS_TOOLS);
     }
     args.push("--tools", INERT_BUILTIN);
 
@@ -335,8 +340,12 @@ async function runSubject(suite, testCase, arm, model) {
     // leaked in. Missing docs tools means the server did not connect, and the
     // docs arm would be scored on an answer that never had the docs.
     const available = new Set(run.tools ?? []);
-    const extra = [...available].filter((t) => !expected.includes(t) && !DOCS_DENIED.includes(t));
+    const isDocsTool = (t) => t.startsWith(DOCS_TOOL_PREFIX) && !DOCS_DENIED.includes(t);
+    const extra = [...available].filter(
+      (t) => !expected.includes(t) && !DOCS_DENIED.includes(t) && !(withDocs && isDocsTool(t)),
+    );
     const missing = expected.filter((t) => !available.has(t));
+    if (withDocs && ![...available].some(isDocsTool)) missing.push(`${DOCS_TOOL_PREFIX}*`);
     if (extra.length) throw new Error(`subject had tools its arm should not: ${extra.join(", ")}`);
     if (missing.length) throw new Error(`subject lacked tools its arm needs: ${missing.join(", ")}`);
     // The quota refusal comes back as an ordinary tool result, so the subject
@@ -656,7 +665,7 @@ function report(opts) {
 async function main() {
   const opts = parseArgs(process.argv);
   if (opts.report.length) return report(opts);
-  const suites = loadSuites(opts.suites);
+  const suites = loadSuites(opts.suites, opts.arms.some((a) => SKILL_ARMS.includes(a)));
   const want = new Set(opts.cases);
   const selected = suites
     .map((s) => ({ ...s, test_cases: s.test_cases.filter((c) => !want.size || want.has(c.id)) }))
