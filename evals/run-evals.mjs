@@ -59,6 +59,12 @@ const DOCS_SERVER = "redpanda-docs";
 // real service, so it is denied, and a deny rule beats this allow rule.
 const DOCS_TOOL_PREFIX = `mcp__${DOCS_SERVER}__`;
 const DOCS_ALLOW = `mcp__${DOCS_SERVER}`;
+// Newer tools that a server may not have. Nothing requires them: the
+// vocabulary suite compares a server with and without them, and the report
+// records which ones each run had.
+const OPTIONAL_DOCS_TOOLS = ["get_glossary_term", "list_glossary_terms", "get_taxonomy_concept"].map(
+  (t) => `${DOCS_TOOL_PREFIX}${t}`,
+);
 const DOCS_DENIED = [`mcp__${DOCS_SERVER}__give_feedback`];
 // Anonymous callers get a handful of tool calls a day per network address, which
 // one suite exhausts. A trusted client key is not metered, and attributes the
@@ -373,6 +379,7 @@ async function runSubject(suite, testCase, arm, model) {
     ];
     if (leaked.length) throw new Error(`subject loaded what its arm should not: ${leaked.join(", ")}`);
     run.docsCalls = run.toolCalls.filter((c) => c.name.startsWith(`mcp__${DOCS_SERVER}__`)).length;
+    run.optionalDocsTools = OPTIONAL_DOCS_TOOLS.filter((t) => available.has(t)).map((t) => t.slice(DOCS_TOOL_PREFIX.length));
     // Grade from the mock's own log, not the transcript: the log is what the
     // tools actually received.
     run.mockCalls = fs.existsSync(mockLog)
@@ -737,6 +744,7 @@ async function main() {
                 status: g.passed ? "passed" : g.ungraded ? "ungraded" : "failed",
                 reason: g.reason,
                 docsCalls: subject.docsCalls,
+                optionalDocsTools: subject.optionalDocsTools,
                 usage: subject.usage,
                 skillHash: subject.skillHash,
                 docsStatus: subject.docsStatus,
