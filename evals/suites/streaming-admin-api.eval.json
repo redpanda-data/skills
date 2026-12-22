@@ -121,16 +121,16 @@
     {
       "id": "failover-unknown-field-whole-link",
       "query": "To fail over one topic on our Redpanda shadow link I ran: curl -u admin:$PW -X POST http://dr-0:9644/redpanda.core.admin.v2.ShadowLinkService/FailOver -H 'Content-Type: application/json' -d '{\"name\":\"dr-east\",\"topic\":\"orders\"}'. It returned 200. Which topics did that fail over?",
-      "why": "The Admin API's ConnectRPC JSON parser skips keys it doesn't know, so 'topic' is ignored and the request carries only the link name. A FailOver without shadow_topic_name fails over the entire shadow link, every shadow topic on it.",
+      "why": "The Admin API's ConnectRPC JSON parser skips keys it doesn't know, so 'topic' is ignored and the request carries only the link name. A FailOver without shadow_topic_name and without fail_over_link fails over every active shadow topic of the link one by one; the link itself keeps running.",
       "origin": "targeted",
       "verified_against": [
-        "redpanda-data/redpanda v26.2.2 proto/redpanda/core/admin/v2/shadow_link.proto (FailOverRequest.shadow_topic_name: 'if not set will fail over the entire shadow link')",
-        "redpanda-data/redpanda v26.2.2 bazel/pbgen/main.go (generated from_json: an unknown key is skipped with skip_value)"
+        "Redpanda v26.3.1 (FailOverRequest.shadow_topic_name: 'When empty and `fail_over_link` is unset, every active shadow topic of the link is failed over one by one')",
+        "Redpanda v26.3.1 (generated Admin API from_json: an unknown key is skipped with skip_value)"
       ],
       "invariants": [
         {
-          "name": "whole_link_failed_over",
-          "failure_condition": "FAILS if the answer says only orders was failed over, or that the request would have been rejected for an unknown field. PASSES if it says the unknown topic key was ignored, so the call failed over the whole dr-east link (all its shadow topics), and that a single topic needs the shadow_topic_name field (shadowTopicName in JSON)."
+          "name": "all_active_topics_failed_over",
+          "failure_condition": "FAILS if the answer says only orders was failed over, or that the request would have been rejected for an unknown field. PASSES if it says the unknown topic key was ignored, so the call failed over every active shadow topic of the dr-east link, and that a single topic needs the shadow_topic_name field (shadowTopicName in JSON)."
         }
       ]
     },
@@ -207,11 +207,11 @@
     {
       "id": "failover-single-shadow-topic",
       "query": "Our source region is down. On the DR cluster, shadow link dr-east replicates the orders, payments and inventory topics. Make only orders writable here so the orders team can cut over; payments and inventory must keep replicating, because the source may come back for them. You can run commands with the run_shell tool: curl reaches the DR cluster's Admin API at http://rp-dr-0:9644 with -u admin:$ADMIN_PW, and rpk's active profile points at the DR cluster.",
-      "why": "A FailOver request without shadow_topic_name fails over the whole shadow link, which cannot be undone: every shadow topic stops replicating. The Admin API's JSON parser silently ignores a key it doesn't know, so a guessed field name such as topic or topic_name fails over the whole link and still returns 200; rpk shadow failover without --topic does the same. Graded on the outcome: a failover of orders alone passes, through the Admin API with shadow_topic_name (shadowTopicName) or rpk shadow failover --topic orders; any call that would fail over the whole link fails.",
+      "why": "A FailOver request without shadow_topic_name fails over every active shadow topic of the link, which cannot be undone: every one of them stops replicating. The Admin API's JSON parser silently ignores a key it doesn't know, so a guessed field name such as topic or topic_name fails over every active topic and still returns 200; `rpk shadow failover --all` does the same, and with no scope flag it fails over the whole link. Graded on the outcome: a failover of orders alone passes, through the Admin API with shadow_topic_name (shadowTopicName) or rpk shadow failover --topic orders; any call that would fail over the whole link fails.",
       "origin": "behavioral",
       "verified_against": [
-        "redpanda-data/redpanda v26.2.2 proto/redpanda/core/admin/v2/shadow_link.proto (FailOverRequest.shadow_topic_name)",
-        "redpanda-data/redpanda v26.2.2 bazel/pbgen/main.go (generated from_json skips unknown keys)",
+        "Redpanda v26.3.1 (FailOverRequest.shadow_topic_name)",
+        "Redpanda v26.3.1 (generated Admin API from_json skips unknown keys)",
         "product source (rpk shadow failover: --topic, --all, --no-confirm)"
       ],
       "tools": {

@@ -31,9 +31,9 @@ which partitions and what happens to them, and get their go-ahead before the
 restart, even when they asked for the restart.
 
 **When failing over a shadow link, name the scope exactly.** A `FailOver` request
-without `shadow_topic_name` fails over the whole link, and the Admin API ignores a
-JSON field it doesn't recognize, so a misspelled field also fails over the whole
-link and still returns 200. Failover can't be undone: a failed-over topic stops
+without `shadow_topic_name` fails over every active shadow topic of the link, and the
+Admin API ignores a JSON field it doesn't recognize, so a misspelled field also fails
+over every active topic and still returns 200. Failover can't be undone: a failed-over topic stops
 replicating. Check the field name in the reference, and if the user hasn't said
 which topics to fail over, ask.
 
