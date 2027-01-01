@@ -8,7 +8,7 @@ description: >-
   window, or cluster properties, configuring public or private connectivity such as PrivateLink
   or VPC peering, scripting the lifecycle with curl and OAuth2 client credentials, setting up
   Shadow Link disaster recovery or a Schema Registry migration onto it, or using Enterprise
-  features such as Tiered Storage, Iceberg Topics, and RBAC on it. For Serverless clusters, see
+  features such as Tiered Storage and RBAC on it. For Serverless clusters, see
   `/redpanda:cloud-serverless`; for customer-cloud-account BYOC clusters, see
   `/redpanda:cloud-byoc`.
 ---
@@ -29,8 +29,8 @@ public cluster that mirrors its data. Tell the user to request the change from S
 private option such as PrivateLink or VPC peering for the other party is fine to offer.
 
 **Don't move production data to Tiered Storage v2.** It is beta and not supported for
-production, and a topic's version is fixed when the topic is created, so changing the cluster
-default changes no existing topic. Tell the user this instead of switching.
+production, and changing the cluster default changes only topics created afterward, not existing
+ones. Tell the user this instead of switching.
 
 ## Use the docs for everything else
 

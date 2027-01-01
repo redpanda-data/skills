@@ -39,8 +39,8 @@ rpk hands the Cloud API token to the BYOC plugin itself. The skip-check variable
 so take it out of production jobs.
 
 **Don't move production data to Tiered Storage v2.** It is beta and not supported for
-production, and a topic's version is fixed when the topic is created, so changing the cluster
-default changes no existing topic. Tell the user this instead of switching.
+production, and changing the cluster default changes only topics created afterward, not existing
+ones. Tell the user this instead of switching.
 
 ## Use the docs for everything else
 

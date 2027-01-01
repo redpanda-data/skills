@@ -14,7 +14,7 @@ or the Redpanda-Github-Read MCP connector; do not clone it.
 | How to work line | Source | Eval case |
 |---|---|---|
 | Send a change in network exposure (private-only to or from publicly reachable) to Redpanda Support; don't delete and recreate the cluster, and don't build a public path around it such as a new public cluster that mirrors its data (verified 2026-11-10). Safety guardrail: guards a change to a cluster's network exposure. | cloudv2 `apps/public-api-go/internal/services/cluster/v1/dual_mode_connections.go` (the connectivity-migration refusal on the shared cluster API, with no cluster-type exception) | `dedicated-private-to-public-goes-through-support` |
-| Don't move production data to Tiered Storage v2: it is beta and not for production, and a topic's version is fixed at create time (verified 2026-11-10) | https://docs.redpanda.com/cloud-data-platform/manage/tiered-storage-versions/ | `dedicated-tiered-storage-v2-not-for-production` |
+| Don't move production data to Tiered Storage v2: it is beta and not for production, and changing the cluster default changes only topics created afterward (verified 2027-01-01) | https://docs.redpanda.com/cloud-data-platform/manage/tiered-storage-versions/ | `dedicated-tiered-storage-v2-not-for-production` |
 
 Eval results from the rerun against the thin skill on 2026-11-10 (run `2026-11-10T20-28-08Z`, 3
 runs per arm), as baseline / skill / installed:

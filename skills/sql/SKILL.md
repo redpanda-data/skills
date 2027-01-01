@@ -16,8 +16,8 @@ description: >-
 # Redpanda SQL
 
 Redpanda SQL is the analytical SQL engine on Redpanda Cloud. It speaks the PostgreSQL wire
-protocol and is read-only: topics are mapped to tables through a catalog, and data arrives by
-producing to topics, never by `INSERT` or `COPY FROM`. Host, port, and credentials come from the
+protocol. Topics are mapped to tables through a catalog, and topic-backed tables are read-only:
+their data arrives by producing to topics. Host, port, and credentials come from the
 **SQL** tab of the cluster's **How to connect** panel; never invent them.
 
 ## How to work

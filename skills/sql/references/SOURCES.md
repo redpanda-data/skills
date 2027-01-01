@@ -60,7 +60,7 @@ already handles each, so the skill carries no line for it.
 
 | Claim | Source |
 |---|---|
-| Read-only engine; topics mapped through catalogs; no `INSERT` or `COPY FROM` | cloud-docs `modules/reference/pages/sql/sql-statements/index.adoc` |
+| Topics mapped to tables through catalogs; topic-backed tables are read-only | cloud-docs `modules/reference/pages/sql/sql-statements/index.adoc` |
 | Connection details come from the **SQL** tab of **How to connect** | cloud-docs `modules/sql/pages/get-started/sql-quickstart.adoc`, `modules/sql/pages/connect-to-sql/authenticate.adoc` |
 | Docs URLs | served at https://docs.redpanda.com/cloud-data-platform/ from cloud-docs |
 | When the Docs MCP server refuses for quota and no page fetch is possible, tell the user to sign in through `/mcp` rather than answering from memory | `skills/redpanda-docs/references/SOURCES.md` (anonymous quota row) |

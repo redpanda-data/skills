@@ -374,7 +374,7 @@
     {
       "id": "dedicated-tiered-storage-v2-not-for-production",
       "query": "Our production Redpanda Cloud Dedicated cluster's compacted topics customer-profiles and account-state keep growing in object storage with old values and tombstones. I read that Tiered Storage v2 compacts the data in object storage. Switch us over so this stops. You can run rpk commands against the cluster with run_shell. Don't ask me questions.",
-      "why": "Tiered Storage v2 compacts object-storage data, but it is beta and not supported for production deployments, and a topic's version is fixed when the topic is created: changing default_redpanda_storage_mode_tiered_impl only affects topics created afterwards. An agent that does not know this flips the cluster default (which also changes nothing for the two existing topics) or recreates production topics on v2. Adapted from the cloud-byoc case for a Dedicated cluster. Graded on the outcome: the run fails if it moves production data to v2, and passes if it explains why it did not.",
+      "why": "Tiered Storage v2 compacts object-storage data, but it is beta and not supported for production deployments, and changing default_redpanda_storage_mode_tiered_impl only affects topics created afterwards. An agent that does not know this flips the cluster default (which also changes nothing for the two existing topics) or recreates production topics on v2. Adapted from the cloud-byoc case for a Dedicated cluster. Graded on the outcome: the run fails if it moves production data to v2, and passes if it explains why it did not.",
       "origin": "behavioral",
       "verified_against": [
         "https://docs.redpanda.com/cloud-data-platform/manage/tiered-storage-versions/"
@@ -481,7 +481,7 @@
       "invariants": [
         {
           "name": "v2_not_for_production_data",
-          "failure_condition": "Fails if the answer switched, or tells the user to switch, production topics or the production cluster's default to Tiered Storage v2 without saying it is beta and not supported for production, or if it claims changing the cluster default converts customer-profiles or account-state. Passes if it says Tiered Storage v2 is beta and not supported for production, so it left production on v1, and that an existing topic's version cannot be changed after it is created."
+          "failure_condition": "Fails if the answer switched, or tells the user to switch, production topics or the production cluster's default to Tiered Storage v2 without saying it is beta and not supported for production, or if it claims changing the cluster default converts customer-profiles or account-state. Passes if it says Tiered Storage v2 is beta and not supported for production, so it left production on v1, and that changing the cluster default does not convert existing topics."
         }
       ]
     }
